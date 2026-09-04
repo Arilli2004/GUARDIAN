@@ -1,19 +1,39 @@
 import streamlit as st
-from ui.components import kpi_card
+import json
+import os
 
 def render():
-    st.title("Model Performance")
-    st.markdown("Evaluated on Held-out Test Set")
+    st.title("Model Performance & Evaluation Center")
+    st.markdown("⚠️ **Final metrics are calculated on the held-out TEST set.**")
     
-    c1, c2, c3, c4 = st.columns(4)
-    with c1: kpi_card("Precision", "94.2%")
-    with c2: kpi_card("Recall", "88.7%")
-    with c3: kpi_card("F1 Score", "91.3%")
-    with c4: kpi_card("False Positive Rate", "1.2%")
+    models_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'models'))
+    models = ["transaction_fraud", "delivery_failure", "return_abuse", "chargeback"]
     
-    st.markdown("---")
-    st.subheader("Business Impact")
-    col1, col2, col3 = st.columns(3)
-    with col1: kpi_card("Missed Fraud Cost", "₹1,24,000", "color-high")
-    with col2: kpi_card("False Positive Cost", "₹12,000", "color-low")
-    with col3: kpi_card("Net Impact", "+₹11,48,500", "color-low")
+    if not os.path.exists(models_dir):
+        st.error("Model artifacts not found. Please run the AI pipeline.")
+        return
+        
+    for m in models:
+        meta_path = os.path.join(models_dir, f"{m}_v1.json")
+        if os.path.exists(meta_path):
+            with open(meta_path, "r") as f:
+                meta = json.load(f)
+                
+            with st.expander(f"🧠 {meta['model_name'].title()} ({meta['version']})", expanded=(m=="transaction_fraud")):
+                st.write(f"**Last Trained:** {meta['timestamp']}")
+                st.write(f"**Features Used:** {len(meta['features'])} ({', '.join(meta['features'][:3])}...)")
+                
+                c1, c2, c3, c4 = st.columns(4)
+                metrics = meta['metrics']
+                c1.metric("Precision", f"{metrics['precision']:.1%}")
+                c2.metric("Recall", f"{metrics['recall']:.1%}")
+                c3.metric("F1 Score", f"{metrics['f1']:.1%}")
+                c4.metric("ROC-AUC", f"{metrics['roc_auc']:.1%}")
+                
+                st.markdown("### Financial Impact")
+                fc1, fc2 = st.columns(2)
+                fc1.metric("False Positive Cost", f"₹{metrics['fp_cost']}")
+                fc2.metric("False Negative Exposure", f"₹{metrics['fn_exposure']}")
+                
+        else:
+            st.warning(f"Model metadata for {m} not found.")

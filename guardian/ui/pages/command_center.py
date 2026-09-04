@@ -5,21 +5,41 @@ def render():
     st.title("Command Center")
     st.markdown("Macro view of system health and active risks.")
     
+    orders = st.session_state.orders.values()
+    if "cases" not in st.session_state:
+        st.session_state.cases = {}
+    cases = st.session_state.cases.values()
+    
+    total_protected = sum([o['amount'] for o in orders if o.get('risk_status') != 'CRITICAL'])
+    critical_cases = sum(1 for c in cases if c['status'] == 'OPEN' and c['recommendation']['action'] in ['MANUAL REVIEW', 'HOLD'])
+    
     c1, c2, c3, c4 = st.columns(4)
-    with c1: kpi_card("Protected ₹", format_currency(st.session_state.protected_money), "color-low")
-    with c2: kpi_card("High-Risk Transactions", "14", "color-critical")
-    with c3: kpi_card("Active Orders", "1,245")
-    with c4: kpi_card("Delivery Issues", "8", "color-medium")
+    with c1: kpi_card("Protected ₹", format_currency(total_protected), "color-low")
+    with c2: kpi_card("Critical Cases", str(critical_cases), "color-critical")
+    with c3: kpi_card("Active Orders", str(len(orders)))
+    with c4: kpi_card("Total Exposure", format_currency(sum(c['exposure']['potential_exposure'] for c in cases)), "color-medium")
     
     st.markdown("---")
     
     col1, col2 = st.columns([3, 1])
     with col1:
-        st.subheader("Recent High-Risk Transactions")
-        st.table([
-            {"Order": "ORD-82921", "Customer": "C-18291", "Amount": "₹24,999", "Risk": "94%", "Status": "MANUAL REVIEW"},
-            {"Order": "ORD-81102", "Customer": "C-11002", "Amount": "₹12,499", "Risk": "88%", "Status": "HOLD"},
-            {"Order": "ORD-79921", "Customer": "C-09921", "Amount": "₹4,999", "Risk": "72%", "Status": "VERIFY"}
-        ])
+        st.subheader("Investigation Risk Queue")
+        
+        queue_data = []
+        for cid, case in st.session_state.cases.items():
+            if case['status'] != 'RESOLVED':
+                queue_data.append({
+                    "Order": case['order_id'],
+                    "Risk Level": case['recommendation']['priority'],
+                    "Exposure": f"₹{case['exposure']['potential_exposure']:,.2f}",
+                    "Action": case['recommendation']['action'],
+                    "Status": case['status']
+                })
+        
+        if queue_data:
+            st.table(queue_data)
+        else:
+            st.info("No open cases. System is clear.")
+            
     with col2:
         render_feed()

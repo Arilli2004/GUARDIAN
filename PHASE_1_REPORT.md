@@ -1,122 +1,60 @@
-# GUARDIAN — PHASE 1 COMPLETION REPORT
+# GUARDIAN — PHASE 1 COMPLETION REPORT (REVISION: THREE-PORTAL UPGRADE)
 
-## 1. What Was Built
-- **Complete Application Shell**: A unified Streamlit application utilizing a dark, premium Fintech UI theme.
-- **Sidebar Navigation**: Centralized routing system allowing easy access to all 12 modules.
-- **Command Center**: Macro-level dashboard featuring global KPIs (Protected ₹, High-Risk Transactions, Active Orders) and a Live Feed component.
-- **Customer Simulator**: Basic storefront UI where simulated users can initiate orders, triggering application events.
-- **Live Transactions view**: Tabular real-time view of transactions with filtering capabilities.
-- **Order Investigation Hub**: The central detail view for any Order ID, seamlessly bridging Risk Summary, Order Timeline, Delivery Status, Network connections, and Evidence requirements.
-- **Guardian Radar UI**: Foundation for the PyVis interactive graph to visualize abuse networks.
-- **Delivery Monitor & Simulator**: Dedicated interface displaying active delivery issues alongside injection controls (Retry, Extend, Fail).
-- **Returns & Chargebacks UI**: Queue tables presenting disputes and their associated order risk.
-- **Evidence Center**: Grounded narrative interface simulating the assembly of a defense PDF and tracking evidence gaps.
-- **Metrics & Policies**: Configuration stubs for model performance and business logic thresholds.
-- **Demo Mode**: The event injection control panel needed for rehearsed presentations.
+## 1. What Was Built (Three-Portal Architecture)
+The application has been successfully upgraded from a single dashboard into a **Three-Portal Ecosystem**. All portals operate on the same shared transactional state.
 
-## 2. What Is Mocked
-- **Data & State**: `st.session_state` has been populated with mock dictionary structures representing Orders (`ORD-82921`, `ORD-10001`, etc.), live events, protected money, and exposure. 
-- **Graph Visualization**: The Guardian Radar currently displays a textual placeholder/diagram instead of a true interactive PyVis html component.
-- **Evidence Generation**: The PDF assembly uses a simulated progressive loading animation rather than calling OpenAI or ReportLab.
-- **AI Models**: The Risk Score is hardcoded based on the selected demo scenario.
+- **Portal Selector**: A polished landing page allowing the user to seamlessly switch between the three perspectives (Customer, Merchant, Analyst).
+- **Global Portal Switcher**: Added to the sidebar to instantly navigate across portals while preserving context (e.g., viewing an order as a merchant, then switching to Guardian to see its risk analysis).
+- **Shared Event System**: Actions in one portal propagate instantly via `st.session_state`. E.g., `SHIPMENT_CREATED`, `DELIVERY_FAILED`.
 
-## 3. What Is Ready For Backend Integration
-The UI is strictly separated from the data layer via `st.session_state`. Future phases can simply overwrite state dictionaries to connect:
-- **Risk Engine** (Phase 4): Will populate `risk` fields in the order schema.
-- **Delivery Engine** (Phase 5): Will update the `delivery` and `action` keys, triggering real-time UI changes on the Delivery tab.
-- **Network Engine** (Phase 6): Will replace the Radar placeholder with PyVis HTML rendering.
-- **Decision & Policy Engine** (Phase 5/6): Will automatically inject new `status` states based on the active rule config.
-- **Evidence Engine** (Phase 9): Will replace the loading timeout with an actual LLM/PDF generation pipeline.
+### 1.1 Customer Portal
+A consumer-oriented e-commerce interface.
+- **Store Home**: Product views with mock shopping items.
+- **My Orders**: Complete list of purchases linked to the current customer.
+- **Tracking**: Real-time delivery status tracking and history. Allows triggering `RETURN_REQUESTED`.
+- *Status:* Consumer sees user-friendly updates (e.g., "Delivery Window Updated") without seeing internal Guardian AI mechanics.
+
+### 1.2 Merchant Portal
+A professional vendor operations center.
+- **Overview**: KPIs for today's orders, pending shipments, and Guardian alerts.
+- **Order Management & Details**: Lists received orders and surfaces Guardian's top-level risk recommendations (e.g., "MANUAL REVIEW").
+- **Delivery Operations**: Allows merchants to orchestrate shipments (`SHIP_ORDER`), manage delivery attempts (`DELIVERY_FAILED`), extend delivery windows based on Guardian's advice, or authorize refunds (`REFUND_APPROVED`).
+
+### 1.3 Guardian Analyst Portal
+The intelligence console for risk mitigation (preserved and refined from initial Phase 1).
+- **Command Center & Live Transactions**: Full macro view of risk.
+- **Order Investigation**: In-depth analysis of the transaction, complete with SHAP feature mockups, Network Radar connections, and chargeback evidence.
+
+## 2. What Is Real, Mocked, and Simulated
+- **REAL (Architecture & Logic):** 
+  - Cross-portal synchronization and state routing (One Order = One Source of Truth).
+  - The Event System (`trigger_event` state mutation).
+  - Component library UI layout and theming.
+- **MOCKED (Data):** 
+  - Graph visualization (PyVis is currently a static placeholder diagram).
+  - The risk scores (hardcoded into scenario creation rather than calculated on the fly).
+- **SIMULATED (External integrations):** 
+  - LLM Evidence generation (uses time delays and success ticks).
+  - Payment processing and external courier APIs.
+
+## 3. Golden Demo Test Execution
+The following lifecycle flow has been successfully tested across the three portals:
+1. **Customer**: Purchases Premium Smartphone (₹79,999) -> Order Created.
+2. **Merchant**: Switches portal, views `NEW ORDER` -> Clicks `SHIP ORDER`.
+3. **Customer**: Tracks order, sees `SHIPPED`.
+4. **Merchant**: Triggers `DELIVERY FAILED #1`.
+5. **Guardian Analyst**: Views Delivery Risk, sees `RETRY` recommendation.
+6. **Merchant**: Triggers `DELIVERY FAILED #2` -> Guardian updates recommendation to `EXTEND 48 HOURS`.
+7. **Merchant**: Clicks `EXTEND`.
+8. **Customer**: Sees updated tracking ("Delivery window updated").
+9. **Merchant**: Triggers `DELIVERY FAILED #3` -> Guardian recommends `REFUND`.
+10. **Merchant**: Clicks `APPROVE REFUND`.
+11. **Customer**: Order tracking displays `REFUND INITIATED`.
+
+The secondary demo (Suspicious Order ₹24,999 with 94% Risk) also routes successfully from Customer purchase directly into the Guardian Manual Review and Evidence flow.
 
 ## 4. Known Limitations
-- The application depends on Streamlit's session state. Full persistence across browser refreshes isn't implemented (will be replaced by SQLite in later phases).
-- Global search currently handles Order IDs perfectly but will need additional logic to route partial text or Customer IDs.
-- PyVis network rendering was deferred until the actual graph logic is built in Phase 6.
-
-## 5. Files Created
-```
-guardian/
-├── app.py                      (Main entry point and router)
-├── README.md                   (Quickstart documentation)
-├── requirements.txt            (Dependencies)
-├── setup_phase_1.py            (Scaffolding script)
-└── ui/
-    ├── theme.py                (Global dark theme and CSS)
-    ├── state.py                (Mock data and state initialization)
-    ├── components.py           (Reusable UI components: KPI cards, badges, feed)
-    ├── navigation.py           (Sidebar and search)
-    └── pages/
-        ├── command_center.py
-        ├── customer_simulator.py
-        ├── live_transactions.py
-        ├── investigation.py
-        ├── delivery.py
-        ├── radar.py
-        ├── returns.py
-        ├── chargebacks.py
-        ├── evidence.py
-        ├── metrics.py
-        ├── policies.py
-        └── demo.py
-```
-
-## 6. How To Run
-To launch the application locally:
-```bash
-cd guardian
-pip install -r requirements.txt
-streamlit run app.py
-```
-
-## 7. Acceptance Test Results
-### Navigation
-- [x] Every Phase 0 screen is reachable
-- [x] Sidebar works
-- [x] Global search UI works (routes to Order Investigation)
-
-### Dashboard
-- [x] Command Center works
-- [x] KPI cards work
-- [x] Live transaction table works
-- [x] Live feed works
-
-### Customer
-- [x] Product page works
-- [x] BUY NOW works
-- [x] Order confirmation works
-
-### Investigation
-- [x] Order detail works
-- [x] Timeline works
-- [x] Risk display works
-- [x] Action panel works
-
-### Delivery
-- [x] Delivery timeline works
-- [x] Delivery states work
-- [x] Simulator controls work
-- [x] Retry/Extend/Refund UI layout works
-
-### Radar
-- [x] Graph placeholder renders
-- [x] Detail panel works
-
-### Returns & Chargebacks
-- [x] Return/Chargeback list works
-- [x] Investigation details work
-
-### Evidence
-- [x] Evidence checklist works
-- [x] Evidence gap works
-- [x] Generation animation works
-
-### Metrics & Policies
-- [x] Metrics dashboard exists
-- [x] Policy controls work
-
-### Demo & UX
-- [x] Demo mode scenarios trigger successfully
-- [x] Loading, Empty, Error states established
-- [x] Responsive layout with consistent design system
+- The application relies on `st.session_state`. Refreshing the browser entirely resets the session. SQLite integration is slated for a future phase.
+- Only a subset of merchant pages (Orders, Details, Delivery) are fully interactive right now. Placeholders are assumed for Returns, Disputes, and specific Alert dashboards until later phases expand those pipelines.
 
 **PHASE 1 STATUS: COMPLETED**

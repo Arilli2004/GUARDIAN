@@ -1,0 +1,46 @@
+{
+    "model_name": "chargeback",
+    "version": "v1",
+    "timestamp": "2026-09-04T12:19:59.899937",
+    "features": [
+        "amount",
+        "log_amount",
+        "shared_device_count",
+        "shared_address_count",
+        "shared_payment_count"
+    ],
+    "threshold": 0.5,
+    "metrics": {
+        "precision": 0.06074766355140187,
+        "recall": 0.7303370786516854,
+        "f1": 0.11216566005176877,
+        "roc_auc": 0.5882590074691366,
+        "pr_auc": 0.05672552614769165,
+        "false_positives": 1005,
+        "false_negatives": 24,
+        "fp_cost": 150750,
+        "fn_exposure": 1038896.0
+    },
+    "feature_importances": [
+        {
+            "feature": "shared_device_count",
+            "importance": 0.3185470256339046
+        },
+        {
+            "feature": "shared_address_count",
+            "importance": 0.27598613485977425
+        },
+        {
+            "feature": "log_amount",
+            "importance": 0.21193261691251422
+        },
+        {
+            "feature": "amount",
+            "importance": 0.15726290232631873
+        },
+        {
+            "feature": "shared_payment_count",
+            "importance": 0.03627132026748825
+        }
+    ]
+}
