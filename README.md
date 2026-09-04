@@ -27,8 +27,18 @@ streamlit run app.py
 ```
 
 ## How to Run the Demo
-Once the application launches, switch to the **Analyst Portal**, click **Demo Mode**, and select one of the three **Golden Demos**. See `DEMO_RUNBOOK.md` for specific presentation scripts.
+Once the application launches, switch to the **Analyst Portal**, click **Demo Mode**, and select one of the three **Golden Demos**. 
 
 ## Limitations
 - Prototype uses synthetic data.
 - Built-in SQLite graph mapping will scale linearly; production requires Neo4j.
+
+---
+
+## 🏆 Hackathon Submission Instructions (Team Leader)
+The project directory has been meticulously cleaned of all intermediate `.md` generation artifacts and development scripts. 
+
+**To submit the project:**
+1. Locate the **`GUARDIAN_Hackathon_Submission.zip`** file in this directory. It contains the pristine, frozen source code, models, and startup scripts.
+2. Upload this `.zip` file to your hackathon platform (Devpost, Devfolio, etc.).
+3. The judges can evaluate the project simply by extracting it and running the included `run_guardian.bat` (Windows) or `run_guardian.sh` (Mac/Linux).
